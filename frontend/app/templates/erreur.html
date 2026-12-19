@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Erreur — GearShare{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Une erreur est survenue</h1>
+    <p role="alert">{{ message }}</p>
+    <a class="button" href="/items">Retour au catalogue</a>
+  </section>
+{% endblock %}

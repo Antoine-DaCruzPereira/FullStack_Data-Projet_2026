@@ -1,0 +1,1 @@
+"""GearShare server-rendered frontend."""

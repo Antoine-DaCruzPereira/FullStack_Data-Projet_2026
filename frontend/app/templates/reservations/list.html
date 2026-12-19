@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Mes réservations — GearShare{% endblock %}
+
+{% block content %}
+  <h1>Mes réservations</h1>
+  {% if reservations %}
+    <div class="card-grid">
+      {% for reservation in reservations %}
+        <article class="card">
+          <h2><a href="/items/{{ reservation.item.id }}">{{ reservation.item.titre }}</a></h2>
+          <p>{{ reservation.date_debut }} → {{ reservation.date_fin }}</p>
+          <p>Statut : {{ reservation.statut }}</p>
+          <p>
+            {% if reservation.borrower_id == reservation.item.owner_id %}
+              Réservation
+            {% else %}
+              Emprunt de {{ reservation.borrower.display_name }}
+            {% endif %}
+          </p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Vous n'avez pas encore de réservation.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Mon profil — GearShare{% endblock %}
+
+{% block content %}
+  <h1>Mon profil</h1>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+  <section class="panel">
+    <p class="eyebrow">Membre GearShare</p>
+    <h2>{{ member.display_name }}</h2>
+    <p>{{ member.email }}</p>
+  </section>
+
+  <section class="panel">
+    <h2>Mes objets partagés</h2>
+    {% if items %}
+      <div class="card-grid">
+        {% for item in items %}
+          <article class="card">
+            <div class="card-topline">
+              <span class="price">{{ item.tarif_jour }} € / jour</span>
+              <span class="availability">
+                {% if item.disponible %}Disponible{% else %}Indisponible{% endif %}
+              </span>
+            </div>
+            <h3><a href="/items/{{ item.id }}">{{ item.titre }}</a></h3>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Vous n'avez pas encore proposé d'objet au partage.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Ma liste d'attente</h2>
+    {% if waitlist %}
+      <ul class="reservation-list">
+        {% for entry in waitlist %}
+          <li>
+            <a href="/items/{{ entry.item_id }}">{{ entry.item.titre }}</a>
+            · {{ entry.date_debut }} → {{ entry.date_fin }}
+            {% if entry.available_now %}
+              <p class="notice" role="status">Ce créneau est désormais libre. Vous pouvez réserver le matériel.</p>
+            {% else %}
+              <p class="muted">Ce créneau est encore réservé.</p>
+            {% endif %}
+            <form method="post" action="/profil/waitlist/{{ entry.id }}">
+              <button class="secondary" type="submit">Annuler le suivi</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Vous ne suivez encore aucun créneau.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Mes badges</h2>
+    {% if not has_earned_badge %}
+      <p>Vous n'avez pas encore obtenu de badge. Voici les contributions à débloquer :</p>
+    {% endif %}
+    <div class="card-grid">
+      {% for badge in badges %}
+        <article class="card">
+          <h3>{{ badge.name }}{% if badge.earned %} ✓{% endif %}</h3>
+          <p>{{ badge.description }}</p>
+          <p>Progression : {{ badge.progress }} / {{ badge.target }}</p>
+          {% if badge.earned %}
+            <p class="muted">Obtenu le {{ badge.earned_at }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GearShare{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/items">GearShare</a>
+    <nav aria-label="Navigation principale">
+      <a href="/items">Matériel</a>
+      {% if request.cookies.get("access_token") %}
+        <a href="/profil">Mon profil</a>
+        <a href="/mes-reservations">Mes réservations</a>
+        <form method="post" action="/deconnexion">
+          <button class="link-button" type="submit">Se déconnecter</button>
+        </form>
+      {% else %}
+        <a href="/connexion">Se connecter</a>
+        <a href="/inscription">Créer un compte</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer><p>GearShare — le matériel circule, les idées aussi.</p></footer>
+</body>
+</html>

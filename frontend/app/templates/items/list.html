@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Matériel disponible — GearShare{% endblock %}
+
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">La communauté du prêt</p>
+      <h1>Le matériel à partager</h1>
+    </div>
+    <a class="button" href="/items/new">Proposer un objet</a>
+  </div>
+
+  <form method="get" action="/items" class="filter-form">
+    <label for="q">Rechercher un titre</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Vélo, perceuse...">
+    <label class="inline">
+      <input type="checkbox" name="disponible" value="true"
+             {% if disponible %}checked{% endif %}>
+      Disponible uniquement
+    </label>
+    <button type="submit">Rechercher</button>
+  </form>
+
+  {% if items %}
+    <div class="card-grid">
+      {% for item in items %}
+        <article class="card">
+          <div class="card-topline">
+            <span class="price">{{ item.tarif_jour }} € / jour</span>
+            {% if item.average_rating %}
+              <span class="rating">★ {{ "%.1f"|format(item.average_rating) }} ({{ item.review_count }})</span>
+            {% endif %}
+          </div>
+          <h2><a href="/items/{{ item.id }}">{{ item.titre }}</a></h2>
+          <p>{{ item.description or "Aucune description." }}</p>
+          <p class="muted">Prêté par {{ item.owner.display_name }}</p>
+          <div class="tags">
+            {% for tag in item.tags %}<span>{{ tag.label }}</span>{% endfor %}
+          </div>
+          <p class="availability">
+            {% if item.disponible %}Disponible{% else %}Indisponible{% endif %}
+          </p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="panel"><p>Aucun objet ne correspond à cette recherche.</p></section>
+  {% endif %}
+{% endblock %}

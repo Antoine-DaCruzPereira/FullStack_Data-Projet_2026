@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.titre }} — GearShare{% endblock %}
+
+{% block content %}
+  <p><a href="/items">← Retour au catalogue</a></p>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+  {% if errors %}
+    <ul class="errors" role="alert">
+      {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <article class="panel">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Proposé par {{ item.owner.display_name }}</p>
+        <h1>{{ item.titre }}</h1>
+      </div>
+      <p class="price">{{ item.tarif_jour }} € / jour</p>
+    </div>
+    <p>{{ item.description or "Aucune description." }}</p>
+    <p>{% if item.disponible %}Disponible{% else %}Indisponible{% endif %}</p>
+    <div class="tags">{% for tag in item.tags %}<span>{{ tag.label }}</span>{% endfor %}</div>
+    <p class="rating">
+      {% if item.average_rating %}★ {{ "%.1f"|format(item.average_rating) }} / 5
+      ({{ item.review_count }} avis){% else %}Pas encore d'avis{% endif %}
+    </p>
+  </article>
+
+  <section class="panel">
+    <h2>Réservations liées à cet objet</h2>
+    {% if current_user %}
+      {% if reservations %}
+        <ul class="reservation-list">
+          {% for reservation in reservations %}
+            <li>
+              <span>{{ reservation.date_debut }} → {{ reservation.date_fin }}
+                · {{ reservation.statut }} · {{ reservation.borrower.display_name }}</span>
+              {% if reservation.statut == "active" and
+                    (reservation.borrower_id == current_user.id or item.owner_id == current_user.id) %}
+                <form method="post" action="/reservations/{{ reservation.id }}">
+                  <input type="hidden" name="item_id" value="{{ item.id }}">
+                  <input type="hidden" name="statut" value="annulee">
+                  <button class="secondary" type="submit">Annuler</button>
+                </form>
+              {% endif %}
+              {% if reservation.statut == "active" and item.owner_id == current_user.id %}
+                <form method="post" action="/reservations/{{ reservation.id }}">
+                  <input type="hidden" name="item_id" value="{{ item.id }}">
+                  <input type="hidden" name="statut" value="terminee">
+                  <button class="secondary" type="submit">Marquer comme terminée</button>
+                </form>
+              {% endif %}
+              {% if reservation.statut == "terminee" and
+                    reservation.borrower_id == current_user.id and not reservation.review %}
+                <form method="post" action="/items/{{ item.id }}/reviews" class="review-form">
+                  <input type="hidden" name="reservation_id" value="{{ reservation.id }}">
+                  <label for="note-{{ reservation.id }}">Votre note (1 à 5)</label>
+                  <input id="note-{{ reservation.id }}" name="note" type="number"
+                         min="1" max="5" required>
+                  <label for="commentaire-{{ reservation.id }}">Commentaire facultatif</label>
+                  <textarea id="commentaire-{{ reservation.id }}" name="commentaire"></textarea>
+                  <button type="submit">Publier l'avis</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Aucune réservation associée à votre compte pour cet objet.</p>
+      {% endif %}
+      <h3>Réserver cet objet</h3>
+      <form method="post" action="/items/{{ item.id }}/reservations" class="inline-form">
+        <label for="date_debut">Du</label>
+        <input id="date_debut" name="date_debut" type="date"
+               value="{{ date_values.get('date_debut', '') }}" required>
+        <label for="date_fin">Au</label>
+        <input id="date_fin" name="date_fin" type="date"
+               value="{{ date_values.get('date_fin', '') }}" required>
+        <button type="submit">Réserver</button>
+      </form>
+      {% if waitlist_action %}
+        <p>Ce créneau est réservé. Vous pouvez suivre ces dates depuis votre profil et voir si elles se libèrent.</p>
+        <form method="post" action="/items/{{ item.id }}/waitlist" class="inline-form">
+          <input type="hidden" name="date_debut" value="{{ date_values.get('date_debut', '') }}">
+          <input type="hidden" name="date_fin" value="{{ date_values.get('date_fin', '') }}">
+          <button class="secondary" type="submit">Suivre ce créneau</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p><a href="/connexion?suivant=/items/{{ item.id }}">Connectez-vous</a> pour consulter les
+      réservations et en créer une.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Avis</h2>
+    {% if reviews %}
+      <ul class="review-list">
+        {% for review in reviews %}
+          <li><strong>{{ review.note }} / 5</strong>
+            {% if review.commentaire %}<p>{{ review.commentaire }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aucun avis pour le moment.</p>
+    {% endif %}
+  </section>
+{% endblock %}
