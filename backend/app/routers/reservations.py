@@ -40,6 +40,20 @@ def list_reservations(
     )
 
 
+@router.get("/me", response_model=list[ReservationRead])
+def list_my_reservations(
+    service: ReservationServiceDep,
+    current_user: CurrentUser,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> list[Reservation]:
+    return service.list_for_borrower(
+        borrower_id=current_user.id,
+        skip=skip,
+        limit=limit,
+    )
+
+
 @router.get("/{reservation_id}", response_model=ReservationRead)
 def get_reservation(
     reservation_id: Annotated[int, Path(ge=1)],

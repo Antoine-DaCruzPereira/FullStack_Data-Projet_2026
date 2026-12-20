@@ -1,5 +1,6 @@
 import os
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
 import httpx
@@ -66,6 +67,9 @@ class ApiClient:
         limit: int = 20,
         q: str | None = None,
         disponible: bool | None = None,
+        tag: str | None = None,
+        prix_min: Decimal | None = None,
+        prix_max: Decimal | None = None,
         token: str | None = None,
     ) -> list[dict[str, Any]]:
         params: dict[str, int | str | bool] = {"skip": skip, "limit": limit}
@@ -73,12 +77,21 @@ class ApiClient:
             params["q"] = q
         if disponible is not None:
             params["disponible"] = disponible
+        if tag:
+            params["tag"] = tag
+        if prix_min is not None:
+            params["prix_min"] = format(prix_min, "f")
+        if prix_max is not None:
+            params["prix_max"] = format(prix_max, "f")
         return self._send(
             "GET",
             "/items",
             token=token,
             params=params,
         )
+
+    def item_filter_options(self) -> dict[str, Any]:
+        return self._send("GET", "/items/filters")
 
     def get_item(self, item_id: int) -> dict[str, Any]:
         return self._send("GET", f"/items/{item_id}")
@@ -134,6 +147,20 @@ class ApiClient:
             "/reservations",
             token=token,
             params=params,
+        )
+
+    def list_my_reservations(
+        self,
+        *,
+        token: str | None,
+        skip: int = 0,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]:
+        return self._send(
+            "GET",
+            "/reservations/me",
+            token=token,
+            params={"skip": skip, "limit": limit},
         )
 
     def list_my_items(self, *, token: str | None) -> list[dict[str, Any]]:

@@ -117,6 +117,7 @@ def get_review_service(db: DbSession) -> ReviewService:
         ReviewRepository(db),
         ReservationRepository(db),
         ItemRepository(db),
+        BadgeService(BadgeRepository(db)),
     )
 
 

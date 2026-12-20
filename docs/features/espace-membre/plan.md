@@ -14,7 +14,8 @@
 - L'alerte est une information dans le profil ; l'utilisateur réserve ensuite manuellement.
 - Tous les membres dont la période devient libre sont alertés ; aucune priorité de réservation n'est
   promise.
-- Les badges se basent seulement sur des réservations au statut `terminee`.
+- Les paliers d'essai restent accessibles ; les nouveaux paliers s'appuient uniquement sur les
+  réservations `terminee`, les avis et les tags déjà mesurés par l'application.
 - Les routes privées utilisent l'identité du JWT et ne prennent pas d'identifiant utilisateur dans
   le corps pour choisir le propriétaire des données.
 - Livrer le changement en trois PR : profil, liste d'attente, badges ; chacune doit laisser
@@ -79,12 +80,12 @@
 - **Objectif** : attribuer une seule fois les badges fondés sur les prêts et emprunts terminés.
 - **Fichiers touchés** : modèles, repository, service de badges, router/schémas API, migration Alembic et
   tests backend.
-- **Changements** : définir les quatre badges MVP ; calculer le rôle propriétaire/emprunteur de chaque
-  réservation terminée ; attribuer les badges déjà mérités par l'historique existant ; garantir
-  l'idempotence avec une contrainte unique.
-- **Tests à écrire** : seuils à zéro et au seuil, rôles séparés, badge polyvalent, annulation exclue,
-  réservations terminées avant migration, doublon d'attribution et accès aux seules données du membre
-  courant.
+- **Changements** : conserver les quatre badges d'essai ; ajouter les paliers avancés de volume,
+  diversité, avis et tags ; calculer les métriques par rôle ; attribuer les badges déjà mérités par
+  l'historique existant ; garantir l'idempotence avec une contrainte unique.
+- **Tests à écrire** : seuils à zéro et au seuil, seuil x10, rôles séparés, partenaires distincts,
+  moyenne et minimum des avis, annulation exclue, tags, réservations historiques, doublon
+  d'attribution et accès aux seules données du membre courant.
 - **Critères d'acceptation couverts** : AC-03.1 à AC-03.6.
 - **Vérification** : tests de service/API et migration `upgrade`/`downgrade` sur une base de test.
 

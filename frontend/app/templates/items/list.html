@@ -11,16 +11,99 @@
     <a class="button" href="/items/new">Proposer un objet</a>
   </div>
 
-  <form method="get" action="/items" class="filter-form">
+  <form method="get" action="/items" class="catalog-search">
     <label for="q">Rechercher un titre</label>
-    <input id="q" name="q" value="{{ q }}" placeholder="Vélo, perceuse...">
-    <label class="inline">
-      <input type="checkbox" name="disponible" value="true"
-             {% if disponible %}checked{% endif %}>
-      Disponible uniquement
-    </label>
-    <button type="submit">Rechercher</button>
+    <div class="catalog-search__controls">
+      <input id="q" name="q" value="{{ q }}" placeholder="Vélo, perceuse...">
+      {% if tag %}
+        <input type="hidden" name="tag" value="{{ tag }}">
+      {% endif %}
+      {% if prix_min is not none %}
+        <input type="hidden" name="prix_min" value="{{ prix_min }}">
+      {% endif %}
+      {% if prix_max is not none %}
+        <input type="hidden" name="prix_max" value="{{ prix_max }}">
+      {% endif %}
+      {% if disponible is not none %}
+        <input type="hidden" name="disponible" value="{{ 'true' if disponible else 'false' }}">
+      {% endif %}
+      <button type="submit">Rechercher</button>
+    </div>
   </form>
+
+  <details class="catalog-filter"
+           {% if tag or disponible or prix_min is not none or prix_max is not none %}open{% endif %}>
+    <summary class="button filter-toggle">Filtres</summary>
+    <form method="get" action="/items" class="filter-panel filter-form">
+      <input type="hidden" name="q" value="{{ q }}">
+      <div class="filter-field">
+        <label for="tag">Tag</label>
+        <select id="tag" name="tag">
+          <option value="">Tous les tags</option>
+          {% for existing_tag in tags %}
+            <option value="{{ existing_tag }}"
+                    {% if tag == existing_tag %}selected{% endif %}>
+              {{ existing_tag }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <fieldset class="price-filter" id="catalog-price-range"
+                {% if maximum_available_price is not none %}
+                  data-price-max="{{ maximum_available_price }}"
+                {% endif %}>
+        <legend>Tranche de prix par jour</legend>
+        <div class="price-number-fields">
+          <div class="filter-field">
+            <label for="prix_min">Prix minimum (€)</label>
+            <input id="prix_min" name="prix_min" type="number" min="0" step="0.01"
+                   {% if maximum_available_price is not none %}
+                     max="{{ maximum_available_price }}"
+                   {% endif %}
+                   value="{{ prix_min if prix_min is not none else '0' }}" required>
+          </div>
+          <div class="filter-field">
+            <label for="prix_max">Prix maximum (€)</label>
+            <input id="prix_max" name="prix_max" type="number"
+                   min="{{ prix_min if prix_min is not none else '0' }}" step="0.01"
+                   {% if maximum_available_price is not none %}
+                     max="{{ maximum_available_price }}"
+                     value="{{ prix_max if prix_max is not none else maximum_available_price }}"
+                     required
+                   {% else %}
+                     disabled
+                   {% endif %}>
+          </div>
+        </div>
+        {% if maximum_available_price is not none %}
+          <div class="price-slider">
+            <div class="price-slider__track" aria-hidden="true">
+              <span class="price-slider__selected"></span>
+            </div>
+            <input id="prix_min_slider" class="price-slider__input price-slider__input--min"
+                   type="range" min="0" max="{{ maximum_available_price }}" step="0.01"
+                   value="{{ prix_min if prix_min is not none else '0' }}"
+                   aria-label="Curseur du prix minimum">
+            <input id="prix_max_slider" class="price-slider__input price-slider__input--max"
+                   type="range" min="0" max="{{ maximum_available_price }}" step="0.01"
+                   value="{{ prix_max if prix_max is not none else maximum_available_price }}"
+                   aria-label="Curseur du prix maximum">
+          </div>
+          <p id="price-range-status" class="muted price-range-status" aria-live="polite"></p>
+          <p class="muted">Le curseur va de 0 au tarif de l'objet disponible le plus cher :
+            {{ maximum_available_price }} € / jour. Vous pouvez aussi saisir les montants ci-dessus.</p>
+        {% else %}
+          <p class="muted">Aucun objet disponible ne permet de définir un prix maximum.</p>
+        {% endif %}
+      </fieldset>
+      <label class="inline">
+        <input type="checkbox" name="disponible" value="true"
+               {% if disponible %}checked{% endif %}>
+        Disponible uniquement
+      </label>
+      <button type="submit">Appliquer les filtres</button>
+    </form>
+  </details>
 
   {% if items %}
     <div class="card-grid">
@@ -47,4 +130,8 @@
   {% else %}
     <section class="panel"><p>Aucun objet ne correspond à cette recherche.</p></section>
   {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/catalog-filters.js" defer></script>
 {% endblock %}

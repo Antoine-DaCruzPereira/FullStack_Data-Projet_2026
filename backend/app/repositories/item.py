@@ -1,9 +1,12 @@
+from decimal import Decimal
+
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.item import Item
 from app.models.reservation import Reservation
 from app.models.review import Review
+from app.models.tag import Tag
 
 
 class ItemRepository:
@@ -46,18 +49,33 @@ class ItemRepository:
         limit: int,
         query: str | None,
         available: bool | None,
+        tag: str | None,
+        minimum_price: Decimal | None,
+        maximum_price: Decimal | None,
     ) -> list[tuple[Item, float | None, int]]:
         statement = self._read_statement()
         if query:
             statement = statement.where(Item.titre.ilike(f"%{query}%"))
         if available is not None:
             statement = statement.where(Item.disponible.is_(available))
+        if tag:
+            statement = statement.where(
+                Item.tags.any(Tag.label == tag.strip().lower())
+            )
+        if minimum_price is not None:
+            statement = statement.where(Item.tarif_jour >= minimum_price)
+        if maximum_price is not None:
+            statement = statement.where(Item.tarif_jour <= maximum_price)
         statement = statement.order_by(Item.created_at.desc(), Item.id.desc())
         statement = statement.offset(skip).limit(limit)
         return [
             (item, average_rating, review_count)
             for item, average_rating, review_count in self.db.execute(statement)
         ]
+
+    def maximum_available_price(self) -> Decimal | None:
+        statement = select(func.max(Item.tarif_jour)).where(Item.disponible.is_(True))
+        return self.db.scalar(statement)
 
     def list_for_owner_read(
         self,

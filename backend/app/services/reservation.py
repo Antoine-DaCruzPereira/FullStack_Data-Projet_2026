@@ -74,6 +74,19 @@ class ReservationService:
             limit=limit,
         )
 
+    def list_for_borrower(
+        self,
+        *,
+        borrower_id: int,
+        skip: int,
+        limit: int,
+    ) -> list[Reservation]:
+        return self.reservations.list_for_borrower(
+            borrower_id=borrower_id,
+            skip=skip,
+            limit=limit,
+        )
+
     def get(self, reservation_id: int, *, user_id: int) -> Reservation:
         reservation = self.reservations.get(reservation_id)
         if reservation is None:

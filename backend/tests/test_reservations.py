@@ -145,3 +145,58 @@ def test_reservation_owner_can_finish_for_borrower_review(client, db, alice, bob
     assert finished.json()["statut"] == "terminee"
     assert client.get("/reservations").status_code == 200
     assert date.fromisoformat(finished.json()["date_fin"]) == date(2026, 10, 3)
+
+
+def test_my_reservations_contains_only_the_authenticated_borrowers_bookings(
+    client,
+    alice,
+    bob,
+) -> None:
+    alice_item = _create_item(client, alice.id)
+    bob_item = _create_item(client, bob.id)
+
+    client.headers["Authorization"] = f"Bearer {create_access_token(bob.id)}"
+    bob_booking = client.post(
+        "/reservations",
+        json={
+            "item_id": alice_item["id"],
+            "date_debut": "2026-10-01",
+            "date_fin": "2026-10-03",
+        },
+    )
+    assert bob_booking.status_code == 201
+
+    client.headers["Authorization"] = f"Bearer {create_access_token(alice.id)}"
+    alice_booking = client.post(
+        "/reservations",
+        json={
+            "item_id": bob_item["id"],
+            "date_debut": "2026-10-04",
+            "date_fin": "2026-10-06",
+        },
+    )
+    assert alice_booking.status_code == 201
+
+    alice_bookings = client.get("/reservations/me")
+    assert alice_bookings.status_code == 200
+    assert [booking["id"] for booking in alice_bookings.json()] == [
+        alice_booking.json()["id"]
+    ]
+    assert [booking["item"]["id"] for booking in alice_bookings.json()] == [
+        bob_item["id"]
+    ]
+
+    related_reservations = client.get("/reservations")
+    assert {booking["id"] for booking in related_reservations.json()} == {
+        bob_booking.json()["id"],
+        alice_booking.json()["id"],
+    }
+
+    client.headers["Authorization"] = f"Bearer {create_access_token(bob.id)}"
+    assert [
+        booking["id"] for booking in client.get("/reservations/me").json()
+    ] == [bob_booking.json()["id"]]
+
+
+def test_my_reservations_requires_authentication(client) -> None:
+    assert client.get("/reservations/me").status_code == 401

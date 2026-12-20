@@ -1,10 +1,11 @@
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Response, status
 
 from app.api.deps import CurrentUser, ItemServiceDep
 from app.models.user import User
-from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
+from app.schemas.item import ItemCreate, ItemFilterOptions, ItemRead, ItemUpdate
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -16,13 +17,24 @@ def list_items(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     q: Annotated[str | None, Query(max_length=120)] = None,
     disponible: bool | None = None,
+    tag: Annotated[str | None, Query(max_length=40)] = None,
+    prix_min: Annotated[Decimal | None, Query(ge=0)] = None,
+    prix_max: Annotated[Decimal | None, Query(ge=0)] = None,
 ) -> list[ItemRead]:
     return service.list(
         skip=skip,
         limit=limit,
         query=q,
         available=disponible,
+        tag=tag,
+        minimum_price=prix_min,
+        maximum_price=prix_max,
     )
+
+
+@router.get("/filters", response_model=ItemFilterOptions)
+def item_filter_options(service: ItemServiceDep) -> ItemFilterOptions:
+    return service.filter_options()
 
 
 @router.post("", response_model=ItemRead, status_code=status.HTTP_201_CREATED)

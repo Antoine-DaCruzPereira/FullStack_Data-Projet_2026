@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 from urllib.parse import urlencode
 
@@ -65,13 +66,34 @@ def list_items(
     token: Token,
     q: str | None = None,
     disponible: bool | None = None,
+    tag: str | None = None,
+    prix_min: Annotated[Decimal | None, Query(ge=0)] = None,
+    prix_max: Annotated[Decimal | None, Query(ge=0)] = None,
     skip: Annotated[int, Query(ge=0)] = 0,
 ) -> Response:
-    items = api_client.list_items(q=q, disponible=disponible, skip=skip, token=token)
+    filter_options = api_client.item_filter_options()
+    items = api_client.list_items(
+        q=q,
+        disponible=disponible,
+        tag=tag,
+        prix_min=prix_min,
+        prix_max=prix_max,
+        skip=skip,
+        token=token,
+    )
     return templates.TemplateResponse(
         request,
         "items/list.html",
-        {"items": items, "q": q or "", "disponible": disponible},
+        {
+            "items": items,
+            "q": q or "",
+            "disponible": disponible,
+            "tag": tag or "",
+            "tags": filter_options["tags"],
+            "maximum_available_price": filter_options["maximum_available_price"],
+            "prix_min": prix_min,
+            "prix_max": prix_max,
+        },
     )
 
 

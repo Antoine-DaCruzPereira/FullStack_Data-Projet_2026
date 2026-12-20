@@ -123,6 +123,27 @@ AC-03.6 Given un membre sans réservation terminée
 Les réservations annulées ne comptent pas. « Prêteur régulier » et « Emprunteur régulier » sont
 calculés à partir du rôle de la personne dans chaque réservation terminée.
 
+Les quatre badges ci-dessus sont conservés comme paliers d'essai accessibles. Les paliers avancés
+augmentent les objectifs de volume et ajoutent des critères de diversité ou de qualité, uniquement à
+partir des réservations terminées, avis et tags déjà enregistrés par l'application :
+
+| Badge(s) | Critères |
+|---|---|
+| Prêteur expérimenté ; Pilier du partage | 100 ; 750 prêts terminés |
+| Prêteur confirmé | 250 prêts terminés et 150 emprunteurs distincts |
+| Emprunteur expérimenté ; Emprunteur confirmé | 100 emprunts auprès de 50 prêteurs distincts ; 250 auprès de 100 prêteurs distincts |
+| Réseau de partage | 200 emprunteurs distincts |
+| Explorateur de matériel ; Spécialiste d'un univers | 50 tags différents empruntés ; 200 emprunts terminés portant le même tag |
+| Prêteur apprécié ; Réputation confirmée ; Confiance durable | 100 / 250 / 500 avis, moyenne minimale de 4,7 / 4,8 / 4,7 sur 5 et 80 / 150 / 250 emprunteurs distincts |
+| Sans mauvaise surprise | 2 000 avis, moyenne d'au moins 4,8 sur 5 et aucune note sous 3 |
+| Matériel plébiscité ; Catalogue reconnu | 1 / 3 annonces ayant chacune 1 000 avis, une moyenne d'au moins 4,8 sur 5 et 800 emprunteurs distincts |
+| Membre engagé | 1 000 prêts et emprunts terminés cumulés |
+
+La moyenne d'avis et les seuils de diversité s'ajoutent aux volumes indiqués : atteindre le seul
+nombre de prêts ou d'avis ne suffit donc pas. Ces badges mesurent l'activité constatée sur le site et
+ne constituent pas une vérification d'identité ni une garantie de fiabilité. Les critères impossibles
+à déduire des données collectées (par exemple l'état du matériel au retour) ne sont pas utilisés.
+
 ## 5. Hors périmètre
 
 - Modification du nom, de l'email ou du mot de passe depuis le profil.
@@ -170,13 +191,13 @@ frontend. Le travail est découpé en livraisons reviewables dans le plan.
 ## 8. MVP et itérations suivantes
 
 - **MVP** : page privée « Mon profil », inscriptions avec dates exactes, alertes dans le profil
-  lorsque les périodes sont libérées, annulation d'une inscription, quatre badges calculés à partir
-  des prêts et emprunts terminés, y compris ceux terminés avant la livraison.
+  lorsque les périodes sont libérées, annulation d'une inscription, les quatre badges d'essai et les
+  paliers avancés calculés à partir des données mesurées, y compris l'historique déjà enregistré.
 - **V2** : préférences de notification et mécanisme de réservation prioritaire avec délai explicite.
 - **Plus tard** : édition du compte, nouveaux badges ou collections visuelles personnalisées.
 
 ## 9. Décisions pour le MVP
 
-- Les seuils de trois prêts/emprunts et les noms des badges sont ceux retenus pour cette
-  implémentation ; le groupe peut les réviser pendant la revue.
+- Les seuils de trois prêts/emprunts des quatre badges d'essai sont conservés pour les tests ; les
+  paliers avancés utilisent les objectifs documentés ci-dessus.
 - Les alertes restent informatives et ne garantissent pas la priorité sur le créneau.

@@ -11,13 +11,7 @@
           <h2><a href="/items/{{ reservation.item.id }}">{{ reservation.item.titre }}</a></h2>
           <p>{{ reservation.date_debut }} → {{ reservation.date_fin }}</p>
           <p>Statut : {{ reservation.statut }}</p>
-          <p>
-            {% if reservation.borrower_id == reservation.item.owner_id %}
-              Réservation
-            {% else %}
-              Emprunt de {{ reservation.borrower.display_name }}
-            {% endif %}
-          </p>
+          <p>Réservé par vous</p>
         </article>
       {% endfor %}
     </div>

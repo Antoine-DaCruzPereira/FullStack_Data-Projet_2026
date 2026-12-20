@@ -66,3 +66,8 @@ class ItemRead(BaseModel):
     tags: list[TagRead]
     average_rating: float | None = None
     review_count: int = 0
+
+
+class ItemFilterOptions(BaseModel):
+    tags: list[str]
+    maximum_available_price: Decimal | None

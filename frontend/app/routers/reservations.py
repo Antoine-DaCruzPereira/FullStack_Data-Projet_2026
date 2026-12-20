@@ -13,7 +13,7 @@ router = APIRouter(tags=["reservations"])
 
 @router.get("/mes-reservations")
 def my_reservations(request: Request, token: Token) -> Response:
-    reservations = api_client.list_reservations(token=token)
+    reservations = api_client.list_my_reservations(token=token)
     return templates.TemplateResponse(
         request,
         "reservations/list.html",

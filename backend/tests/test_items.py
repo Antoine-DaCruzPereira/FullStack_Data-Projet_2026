@@ -75,6 +75,45 @@ def test_items_filter_and_patch_preserve_unset_fields(client, alice) -> None:
     assert client.patch(f"/items/{first['id']}", json={"titre": None}).status_code == 422
 
 
+def test_catalog_filters_by_tag_and_inclusive_price_range(client, alice) -> None:
+    tagged_item = _create_item(client, alice.id, "Vélo")
+    client.headers["Authorization"] = f"Bearer {create_access_token(alice.id)}"
+    available_item = client.post(
+        "/items",
+        json={
+            "titre": "Ballon",
+            "tarif_jour": "12.00",
+            "disponible": True,
+            "tags": ["sport"],
+        },
+    ).json()
+    unavailable_item = client.post(
+        "/items",
+        json={
+            "titre": "Raquette",
+            "tarif_jour": "18.00",
+            "disponible": False,
+            "tags": ["sport"],
+        },
+    ).json()
+
+    options = client.get("/items/filters")
+    assert options.status_code == 200
+    assert options.json()["tags"] == ["sport", "urbain", "velo"]
+    assert Decimal(options.json()["maximum_available_price"]) == Decimal("12.00")
+
+    exact_price = client.get("/items?tag=sport&prix_min=12&prix_max=12")
+    assert [item["id"] for item in exact_price.json()] == [available_item["id"]]
+
+    price_range = client.get("/items?tag=sport&prix_min=12&prix_max=18")
+    assert {item["id"] for item in price_range.json()} == {
+        available_item["id"],
+        unavailable_item["id"],
+    }
+    assert client.get("/items?tag=velo").json()[0]["id"] == tagged_item["id"]
+    assert client.get("/items?prix_min=-1").status_code == 422
+
+
 def test_only_owner_can_update_or_delete_item(client, alice, bob) -> None:
     item = _create_item(client, alice.id)
     client.headers["Authorization"] = f"Bearer {create_access_token(bob.id)}"

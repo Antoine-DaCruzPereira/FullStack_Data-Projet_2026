@@ -1,8 +1,10 @@
+from decimal import Decimal
+
 from app.core.exceptions import AccessDenied, ResourceNotFound
 from app.models.item import Item
 from app.repositories.item import ItemRepository
 from app.repositories.tag import TagRepository
-from app.schemas.item import ItemCreate, ItemRead, ItemUpdate
+from app.schemas.item import ItemCreate, ItemFilterOptions, ItemRead, ItemUpdate
 
 
 class ItemService:
@@ -43,6 +45,9 @@ class ItemService:
         limit: int,
         query: str | None,
         available: bool | None,
+        tag: str | None,
+        minimum_price: Decimal | None,
+        maximum_price: Decimal | None,
     ) -> list[ItemRead]:
         return [
             self._to_read(row)
@@ -51,8 +56,17 @@ class ItemService:
                 limit=limit,
                 query=query,
                 available=available,
+                tag=tag,
+                minimum_price=minimum_price,
+                maximum_price=maximum_price,
             )
         ]
+
+    def filter_options(self) -> ItemFilterOptions:
+        return ItemFilterOptions(
+            tags=[tag.label for tag in self.tags.list_for_catalog()],
+            maximum_available_price=self.items.maximum_available_price(),
+        )
 
     def get(self, item_id: int) -> ItemRead:
         row = self.items.get_for_read(item_id)

@@ -2,6 +2,10 @@
 
 - Le frontend est une application FastAPI séparée, avec rendu Jinja2 et aucun accès à la base.
 - Le backend utilise les couches `router → service → repository → SQLAlchemy`.
+- La recherche publique par titre est distincte des filtres complémentaires par tag existant et
+  tranche de tarif journalier ; les options de filtre fournissent les tags liés aux annonces et le
+  tarif maximal actuellement disponible. Le frontend présente la recherche au-dessus d'un panneau
+  de filtres repliable, avec des champs numériques et un curseur de prix à deux poignées synchronisées.
 - `get_db` est la frontière transactionnelle : commit après succès, rollback sur exception.
 - Les migrations sont appliquées par un service Compose `migrate` qui doit réussir avant le backend.
 - Les montants utilisent `NUMERIC(8, 2)` et les horodatages `TIMESTAMPTZ`.

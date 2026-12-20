@@ -17,6 +17,19 @@
 - Nouvelle migration : `docker compose run --rm backend alembic revision --autogenerate -m "..."`.
 - Application : `docker compose run --rm migrate`.
 
+## Utilisation de l'IA
+
+- L'IA sert à accélérer la génération de code et à expliquer les notions ou choix techniques mal
+  compris, afin que le groupe puisse affiner ses méthodes.
+- Le groupe relit, comprend et valide humainement 100 % du code proposé par l'IA avant son
+  intégration. Les tests et les revues aident cette validation, mais ne la remplacent pas.
+- L'IA ne prend pas seule les décisions du projet et aucune proposition n'est intégrée sans
+  validation humaine.
+- Tout rapport d'usage de l'IA décrit ce cadre. Il ne présente jamais une acceptation automatique
+  ou une délégation sans validation comme une pratique autorisée. Si une proposition a dépassé le
+  cadre, le rapport la décrit comme une erreur détectée et corrigée, et non comme le processus
+  normal.
+
 ## Conventions
 
 - La logique métier reste dans les services ; les repositories ne font jamais `commit()`.

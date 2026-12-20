@@ -47,6 +47,27 @@ class ReservationRepository:
         statement = statement.offset(skip).limit(limit)
         return list(self.db.scalars(statement).unique())
 
+    def list_for_borrower(
+        self,
+        *,
+        borrower_id: int,
+        skip: int,
+        limit: int,
+    ) -> list[Reservation]:
+        statement = (
+            select(Reservation)
+            .options(
+                joinedload(Reservation.item).joinedload(Item.owner),
+                joinedload(Reservation.borrower),
+                joinedload(Reservation.review),
+            )
+            .where(Reservation.borrower_id == borrower_id)
+            .order_by(Reservation.date_debut.desc(), Reservation.id.desc())
+            .offset(skip)
+            .limit(limit)
+        )
+        return list(self.db.scalars(statement).unique())
+
     def has_active_overlap(
         self,
         *,

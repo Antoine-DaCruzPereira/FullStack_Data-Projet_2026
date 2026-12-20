@@ -26,3 +26,11 @@ class TagRepository:
             existing_by_label.get(label) or missing_by_label[label]
             for label in labels
         ]
+
+    def list_for_catalog(self) -> list[Tag]:
+        statement = (
+            select(Tag)
+            .where(Tag.items.any())
+            .order_by(Tag.label)
+        )
+        return list(self.db.scalars(statement))
